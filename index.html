@@ -7,7 +7,7 @@
 <meta name="description" content="AI Campus Flow is a complete school management system: attendance, fees, challans, instant parent alerts, principal, teacher and parent dashboards and an AI study assistant. A product of OptiSignals.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230B1B3F'/%3E%3Cpath d='M32 13 L55 24 L32 35 L9 24 Z' fill='%23fff'/%3E%3Cpath d='M18 29 V37 C18 42 46 42 46 37 V29 L32 36 Z' fill='%23fff'/%3E%3Cpath d='M9 51 C17 44 25 56 33 50 S47 44 55 49' stroke='%23FF7A1A' stroke-width='4.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preload" href="inter.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="style.css?v=demo1">
 </head>
 <body data-page="home">
 <div id="prog" aria-hidden="true"></div>
@@ -122,10 +122,7 @@
       <h2>Bring your school onto AI Campus Flow.</h2>
       <p class="lede">Tell us about your school and we will set up a free demo with your own classes. Our support team is available 24/7.</p>
     </div>
-    <form id="f" class="rv" action="https://formsubmit.co/optisignalspark@gmail.com" method="post">
-      <input type="hidden" name="_subject" value="AI Campus Flow Query">
-      <input type="hidden" name="_template" value="table">
-      <input type="hidden" name="_url" value="https://aicampusflow.com/">
+    <form id="f" class="rv" action="/api/demo" method="post">
       <input type="text" name="_honey" tabindex="-1" autocomplete="off" hidden>
       <label>Your name<input id="fn" name="name" autocomplete="name" required></label>
       <label>School name<input id="fs" name="school" autocomplete="organization" required></label>
@@ -133,12 +130,13 @@
       <label>Your email<input id="fe" name="email" type="email" autocomplete="email" required></label>
       <label class="full">Full school address<textarea id="fa" name="address" autocomplete="street-address" rows="2" placeholder="Building, street, area, province and postal code" required></textarea></label>
       <label>City<input id="fc" name="city" autocomplete="address-level2" required></label>
-      <label>Number of students<select id="fz" name="Number of students"><option>1,000 – 1,500</option><option>1,501 – 3,000</option><option>3,001 – 5,000</option><option>Over 5,000</option><option>Under 1,000</option></select></label>
+      <label>Number of students<select id="fz" name="students"><option>1,000 – 1,500</option><option>1,501 – 3,000</option><option>3,001 – 5,000</option><option>Over 5,000</option><option>Under 1,000</option></select></label>
       <label class="full">What would you like to see? (optional)<textarea id="fm" name="message" maxlength="2000" placeholder="e.g. Parent alerts, fee reminders and the AI tutor"></textarea></label>
       <div class="full" style="display:flex;gap:14px;align-items:center;flex-wrap:wrap">
-        <button id="send" class="btn p" type="submit">Request a demo</button>
-        <p id="fmsg" role="status">We’ll use your details to arrange a demo.</p>
+        <button disabled id="send" class="btn p" type="submit">Request a demo</button>
+        <p id="fmsg" role="status" aria-live="polite">We’ll email you a confirmation and contact you to arrange a demo.</p>
       </div>
+      <noscript>Please enable JavaScript or contact us on WhatsApp below.</noscript>
     </form>
     <div class="ways rv">
       <a class="way" style="--c:#25d366" href="https://wa.me/923208805439"><span class="ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><use href="#wa"/></svg></span><span><small>WhatsApp</small><b>+92 320 8805439</b></span></a>
@@ -163,7 +161,7 @@
     <ul><li>To run the features the school uses: attendance, fees, dashboards, reports and records.</li><li>To send the parent messages the school has switched on, such as absence alerts and fee reminders.</li><li>To let the AI assistant answer questions from the books and syllabus the school uploads.</li><li>To provide support, keep the service secure and improve it.</li></ul>
     <p>We do not sell personal data, and we do not use student data for advertising.</p>
     <h2>4. Messaging and other services</h2>
-    <p>When you request a demo, FormSubmit processes the details you enter and forwards them to our team by email. Please leave student information out of this form.</p>
+    <p>When you request a demo, we save your details on our server and email them to our team. We also email you a receipt with a reference number. We remove the server copy after 30 days once both emails have been accepted for delivery. Pending requests remain available to our team for follow-up. Please leave student information out of this form.</p>
     <p>Messages to parents are sent through messaging providers, which process them under their own terms. We also use hosting and infrastructure providers to run the service. They may only use the data to provide their service to us.</p>
     <h2>5. Children's data</h2>
     <p>Most students are under 18. Their information is entered by the school and is visible only to the school staff with the right role and to the student's own parents or guardians.</p>
@@ -220,7 +218,14 @@
     <div class="cp"><span>© 2026 AI Campus Flow. All rights reserved.</span><span>Owned by <a href="https://optisignals.com">OptiSignals</a></span></div>
   </div>
 </footer>
+<dialog id="receipt" aria-labelledby="receipt-title" aria-describedby="receipt-text">
+  <div class="receipt-art"><img src="campus.webp" width="140" height="112" alt=""><span aria-hidden="true">✓</span></div>
+  <h2 id="receipt-title">Thank you!</h2>
+  <p id="receipt-text">We’ve received your demo request. Our team will contact you as soon as possible, <strong>within 24 hours.</strong></p>
+  <p class="receipt-ref">Reference <b id="receipt-id"></b></p>
+  <form method="dialog"><button class="btn p" autofocus>Got it</button></form>
+</dialog>
 <script src="common.js"></script>
-<script src="home.js"></script>
+<script src="home.js?v=direct-1"></script>
 </body>
 </html>

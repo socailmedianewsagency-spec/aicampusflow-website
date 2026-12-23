@@ -338,3 +338,16 @@ details p{max-width:65ch;padding-right:4%}
  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
  .rv{opacity:1;translate:none}.caret,.trace,.flow .dot{display:none}.mq{overflow:auto}
 }
+
+#receipt{margin:auto;border:0;border-radius:24px;width:min(410px,92vw);max-height:92dvh;padding:25px 28px 28px;color:#0b1b3f;text-align:center;background:#fff;box-shadow:0 24px 90px #06153033}
+#receipt::backdrop{background:#071a41a6}
+#receipt .receipt-art{display:inline-block;position:relative;margin-bottom:8px}
+#receipt img{display:block;object-fit:contain}
+#receipt .receipt-art span{position:absolute;right:0;bottom:2px;background:#2d5bff;color:white;font-size:19px;font-weight:800;border-radius:50%;border:4px solid white;width:38px;line-height:30px}
+#receipt h2{font-size:30px;line-height:1.2;letter-spacing:-1px;margin:0 0 10px}
+#receipt-text{font-size:16px;line-height:1.5;color:#435579}
+#receipt-text strong{color:#0b1b3f}
+#receipt .receipt-ref{font-size:13px;color:#526686;margin:16px 0}
+#receipt form{display:block;padding:0;margin:0;border:none;box-shadow:none;background:none}
+#receipt .btn{width:100%;justify-content:center}
+@media(prefers-reduced-motion:no-preference){#receipt[open]{animation:receiptIn .22s ease-out}@keyframes receiptIn{from{opacity:0;transform:translateY(10px)}}}

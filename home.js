@@ -38,37 +38,45 @@ const f=$('f'),msg=$('fmsg');
 const plan=new URLSearchParams(location.search).get('plan');
 if(/^[1-4]$/.test(plan))$('fz').selectedIndex=plan-1;
 const send=$('send'),hint=msg.textContent;
-f.oninput=e=>{e.target.setCustomValidity('');if(!send.disabled){msg.textContent=hint;msg.className=''}};
-f.addEventListener('submit',async e=>{
+let rid='', previous='';
+function notice(message,cls=''){msg.className=cls;msg.textContent=message}
+function fallback(message){
+ notice(message+' ','error');
+ const link=document.createElement('a');
+ link.href='https://wa.me/923208805439';link.textContent='Contact us on WhatsApp';
+ link.style.textDecoration='underline';msg.appendChild(link);
+}
+send.disabled=false;
+f.oninput=e=>{e.target.setCustomValidity('');if(!send.disabled)notice(hint)};
+f.onsubmit=async e=>{
  e.preventDefault();
  if(send.disabled||f.elements._honey.value)return;
- const v=id=>$(id).value.trim(),tel=v('fp');
- for(const field of f.querySelectorAll('[required]'))field.setCustomValidity(field.value.trim()?'':'Please fill in this field.');
+ const tel=$('fp').value.trim();
+ for(const el of f.querySelectorAll('[required]'))el.setCustomValidity(el.value.trim()?'':'Please fill in this field.');
  if(tel&&(!/^\+?[\d ().-]+$/.test(tel)||!/^\d{7,15}$/.test(tel.replace(/\D/g,''))))$('fp').setCustomValidity('Please enter a valid phone number with 7 to 15 digits.');
- if(v('fe')&&!/^\S+@\S+\.\S+$/.test(v('fe')))$('fe').setCustomValidity('Please enter a valid email address.');
+ if(!/^\S+@\S+\.\S+$/.test($('fe').value.trim()))$('fe').setCustomValidity('Please enter a valid email address.');
  if(!f.reportValidity())return;
- const data=new FormData(f),controller=new AbortController();
- if(location.protocol==='https:')data.set('_url',location.origin+'/');
- const waiting=setTimeout(()=>msg.textContent='Still waiting for confirmation. Please keep this page open.',12000);
- const timeout=setTimeout(()=>controller.abort(),120000);
- send.disabled=true;send.textContent='Sending…';msg.className='';msg.textContent='Submitting your request…';
+ const data=new URLSearchParams(new FormData(f)), snapshot=data.toString();
+ if(!rid||previous!==snapshot){rid=Array.from(crypto.getRandomValues(new Uint32Array(4)),n=>n.toString(16).padStart(8,'0')).join('');previous=snapshot}
+ data.set('rid',rid);
+ const controller=new AbortController(), timer=setTimeout(()=>controller.abort(),35000);
+ send.disabled=true;send.textContent='Sending…';notice('Submitting your request…');
  try{
-  const response=await fetch(f.action.replace('.co/','.co/ajax/'),{
-   method:'POST',headers:{Accept:'application/json'},body:data,signal:controller.signal,
-   credentials:'omit',referrerPolicy:'strict-origin'
-  });
-  const result=await response.json();
-  if(/needs activation|activate (your|the|this) form|activation (link|email)/i.test(result.message||'')){
-   msg.textContent='Your request is pending verification by our team. You do not need to submit it again.';
-  }else{
-   if(!response.ok||String(result.success)!=='true')throw Error();
-   f.reset();
-   if(/^[1-4]$/.test(plan))$('fz').selectedIndex=plan-1;
-   msg.className='sent';msg.textContent='Thank you. Your demo request has been submitted.';
+  const res=await fetch(f.action,{method:'POST',body:data,headers:{'X-Campus-Form':'demo'},credentials:'omit',signal:controller.signal,referrerPolicy:'strict-origin'});
+  const r=await res.json();
+  if(r.status==='invalid')return notice('Please check your contact details and try again.','error');
+  if(r.status==='busy')return fallback('This form is busy. Please try again shortly or');
+  if(!res.ok||!r.saved||r.rid!==rid)throw Error('Unconfirmed');
+  if(new URLSearchParams(new FormData(f)).toString()===snapshot){
+    f.reset();if(/^[1-4]$/.test(plan))$('fz').selectedIndex=plan-1;
   }
+  const ref=rid.slice(0,10).toUpperCase();
+  notice('Thank you! We’ve received your demo request. Our team will contact you as soon as possible, within 24 hours. Reference '+ref+'.','sent');
+  $('receipt-id').textContent=ref;
+  const receipt=$('receipt');
+  if(receipt.showModal&&!receipt.open)receipt.showModal();
+  previous=rid='';
  }catch{
-  msg.className='error';msg.textContent='We couldn’t confirm your request. Your details are still here. Please try again or contact us on WhatsApp.';
- }finally{
-  clearTimeout(waiting);clearTimeout(timeout);send.disabled=false;send.textContent='Request a demo';
- }
-});
+  fallback('We could not confirm your request. Your details are still here. Retry with the same details or');
+ }finally{clearTimeout(timer);send.disabled=false;send.textContent='Request a demo'}
+};
